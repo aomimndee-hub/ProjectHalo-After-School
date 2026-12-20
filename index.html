@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Halo Student Record</title>
+<meta name="claude:search" content="เว็บสร้างและเก็บ Character Sheet สำหรับเกม TTRPG PROJECT HALO: AFTERSCHOOL แบบเดียวกับ D&amp;D Beyond มีขั้นตอนสร้างตัวละคร 12 ขั้น คำนวณ Skill, Halo และค่าอาวุธให้อัตโนมัติ หน้าตาแผ่นตัวละครเหมือนหน้า Student ในเกมแนวนักเรียนถือปืน พร้อมอัปโหลดรูป ทอยลูกเต๋า และบันทึกหรือส่งออกไฟล์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700;1,800&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="halo-ring" aria-hidden="true"></span><b>Student</b><small>PROJECT HALO: AFTERSCHOOL</small></div>
+  <div class="roster">
+    <label for="pick" class="sr">เลือกตัวละคร</label>
+    <select id="pick"></select>
+    <button id="btnNew" class="tb" type="button">+ ตัวละครใหม่</button>
+    <button id="btnMenu" class="tb" type="button" aria-haspopup="true">ไฟล์ ▾</button>
+    <div id="menu" class="menu" hidden>
+      <button type="button" data-act="export">ส่งออกไฟล์ (.json)</button>
+      <button type="button" data-act="copy">คัดลอกข้อมูลตัวละคร</button>
+      <button type="button" data-act="import">นำเข้าจากไฟล์</button>
+      <button type="button" data-act="paste">วางข้อมูลที่คัดลอกไว้</button>
+      <button type="button" data-act="dup">ทำสำเนาตัวละครนี้</button>
+      <button type="button" data-act="del" class="danger">ลบตัวละครนี้</button>
+    </div>
+    <input id="fileImport" type="file" accept=".json,application/json" hidden>
+  </div>
+  <span id="saved" class="saved" aria-live="polite"></span>
+</header>
+
+<nav class="mode" role="tablist">
+  <button id="tabSheet" role="tab" type="button" data-view="sheet">Student Record</button>
+  <button id="tabBuild" role="tab" type="button" data-view="build">สร้าง / แก้ไขตัวละคร</button>
+</nav>
+
+<main>
+  <section id="sheet" class="view"></section>
+  <section id="build" class="view" hidden></section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><h2 id="mtitle"></h2><button type="button" class="x" data-close aria-label="ปิด">×</button></div>
+    <div id="mbody" class="mbody"></div>
+  </div>
+</div>
+<input id="filePortrait" type="file" accept="image/*" hidden>
+
+<footer class="foot">
+  เว็บแฟนเมดสำหรับเกม TTRPG ที่ไม่เป็นทางการ ข้อมูลกฎจาก PROJECT HALO: AFTERSCHOOL Core Rulebook ตัวละครถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้ ส่งออกเป็นไฟล์ไว้สำรองเสมอ
+  <button type="button" id="btnProposals" class="linkbtn">ตัวเลขที่ยังเป็นข้อเสนอ</button>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
