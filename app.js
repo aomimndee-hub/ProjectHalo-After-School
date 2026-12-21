@@ -21,7 +21,7 @@ const blank = () => ({
   sidearm: 'ไม่มี', armor: 'Uniform', utils: [], vehicle: { trade: false, type: '', name: '', mods: [] }, free: { type: '', name: '', mods: [] },
   power: { name: '', what: '', source: '', cost: '', subject: 'sciences', minor: '', major: '', grand: '' },
   power2: { name: '', what: '', subject: 'sciences' },
-  commendEarned: 0, commends: [], exTh: EX_THRESHOLD, train: {}, marks: {},
+  commendEarned: 0, commends: [], credit: 0, ledger: [], inv: [], exTh: EX_THRESHOLD, train: {}, marks: {},
   play: { halo: null, mom: 0, wound: 0, cond: '', used: {}, vdur: null },
 });
 
@@ -268,6 +268,7 @@ function renderSheet() {
   <div class="stage">
     ${S.portrait ? `<img class="portrait" src="${esc(S.portrait)}" alt="ภาพตัวละคร ${esc(S.name)}" style="object-position:${+S.px}% ${+S.py}%">` :
       `<div class="noart">${silhouette}<p>ยังไม่มีรูปตัวละคร</p><button type="button" class="btn pri" data-act="portrait">อัปโหลดรูป</button></div>`}
+    <button type="button" class="hud" data-tab="bag" title="Credit"><svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2" fill="#ffd23f" stroke="#b8860b"/><rect x="1" y="4" width="22" height="3" fill="#b8860b"/></svg>${(+S.credit || 0).toLocaleString()}</button>
     <div class="tools">
       <button type="button" class="ic" data-act="portrait" title="เปลี่ยนรูป">รูป</button>
       ${S.portrait ? '<button type="button" class="ic" data-act="frame" title="จัดตำแหน่งรูป">จัดรูป</button>' : ''}
@@ -346,12 +347,14 @@ function renderSheet() {
         <button type="button" class="roll" data-roll="${k}">${k}${sp.length ? `<span class="sp">[${esc(sp.map(x => x.name).join('] ['))}]</span>` : ''}</button><span class="v">${c.sk[k].v}%</span></div>`; }).join('')}
     </div>`).join('')}</div>
     ${c.canPower ? `<div class="card"><div class="band">Supernal Power</div>${powerView(S.power, c)}${c.power2 ? powerView(S.power2, c) : ''}</div>` : ''}`;
+  } else if (ui.tab === 'bag') {
+    panel = bagView(c);
   } else {
     panel = growthView(c);
   }
 
   $('#sheet').innerHTML = `<div class="sheet">${stage}<div class="side">
-    <div class="stabs" role="tablist">${[['info', 'Basic Info'], ['skills', 'Skills'], ['grow', 'การเติบโต']].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>
+    <div class="stabs" role="tablist">${[['info', 'Basic Info'], ['skills', 'Skills'], ['bag', 'กระเป๋า'], ['grow', 'การเติบโต']].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>
     ${panel}</div></div>`;
 }
 
@@ -388,6 +391,49 @@ function growthView(c) {
     <div class="subjgrid">${ALL_SKILLS.filter(k => S.marks[k] || +S.train[k]).concat(ALL_SKILLS.filter(k => !(S.marks[k] || +S.train[k]))).slice(0, 20).map(k => `<label class="skr" style="grid-template-columns:minmax(0,1fr) 84px"><span>${k}${S.marks[k] ? ' ●' : ''} <span class="note">${c.sk[k].v}%</span></span><input type="number" min="0" max="90" inputmode="numeric" data-train="${k}" value="${+S.train[k] || 0}" style="width:84px;min-height:40px;border:1px solid var(--line);border-radius:6px;padding:4px 8px"></label>`).join('')}</div>
     <div class="navrow" style="border:0"><button type="button" class="btn sm" data-act="clearmarks">ล้างเครื่องหมาย Training ทั้งหมด</button></div>
   </div>`;
+}
+const fmt = n => (+n || 0).toLocaleString();
+function bagView(c) {
+  const bal = +S.credit || 0;
+  const inv = S.inv || [];
+  return `<div class="card"><div class="band">Credit</div>
+    <div class="credit"><svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2" fill="#ffd23f" stroke="#b8860b"/><rect x="1" y="4" width="22" height="3" fill="#b8860b"/></svg><b>${fmt(bal)}</b><span>Credit</span></div>
+    <p class="note" style="margin:0 0 8px">ค่าใกล้เคียงเงินเยน (กาแฟกระป๋อง 150, ราเม็ง 900, งานพิเศษปกติได้ 10,000–30,000) หนังสือยังไม่กำหนดเงินเริ่มต้น ให้ Archiver กำหนด</p>
+    <div class="addrow">
+      <label class="fld" style="flex:0 1 150px"><span>จำนวน</span><input id="crAmt" type="number" min="0" step="100" inputmode="numeric" placeholder="0"></label>
+      <label class="fld"><span>รายการ</span><input id="crNote" placeholder="เช่น ค่าจ้างงานพิเศษ, ค่าพาร์เฟ่ต์"></label>
+      <button type="button" class="btn pri" data-cr="1">รับเงิน</button><button type="button" class="btn" data-cr="-1">จ่ายเงิน</button>
+    </div>
+    ${S.ledger.length ? `<details class="log" style="margin-top:10px"${S.ledger.length < 6 ? ' open' : ''}><summary>ประวัติเงิน (${S.ledger.length} รายการ)</summary>${S.ledger.slice().reverse().slice(0, 40).map(x => `<div class="it"><span>${esc(x.note || (x.amt > 0 ? 'รับเงิน' : 'จ่ายเงิน'))}<br><span class="note">${esc(x.when || '')}</span></span><b style="color:${x.amt < 0 ? 'var(--red)' : 'var(--ok)'}">${x.amt > 0 ? '+' : '−'}${fmt(Math.abs(x.amt))}</b><button type="button" class="mini" data-lundo="${esc(x.id)}" aria-label="ยกเลิกรายการนี้" title="ยกเลิกรายการนี้ (คืนยอดเงิน)">×</button></div>`).join('')}</details>` : ''}
+  </div>
+  <div class="card"><div class="band">กระเป๋า</div>
+    <p class="note" style="margin:0 0 8px">ของที่พกหรือเก็บไว้นอกช่อง Utility ของสำรองใช้เติมช่อง Utility ได้ระหว่าง Episode ช่อง Utility ที่เลือกไว้ไม่ต้องใส่ซ้ำที่นี่</p>
+    <div class="log">${inv.map((x, i) => `<div class="it inv"><span class="stepper"><button type="button" data-iq="${i}" data-d="-1" aria-label="ลดจำนวน">−</button><output>${+x.q || 0}</output><button type="button" data-iq="${i}" data-d="1" aria-label="เพิ่มจำนวน">+</button></span>
+      <span><input class="iname" data-inv="${i}" data-k="n" id="inv_n${i}" value="${esc(x.n)}" aria-label="ชื่อของ"><input class="inote" data-inv="${i}" data-k="note" id="inv_t${i}" value="${esc(x.note || '')}" placeholder="หมายเหตุ" aria-label="หมายเหตุ"></span>
+      <button type="button" class="mini" data-idel="${i}" aria-label="ทิ้ง">×</button></div>`).join('') || '<p class="note">กระเป๋าว่าง</p>'}</div>
+    <div class="addrow" style="margin-top:10px">
+      <label class="fld"><span>ของใหม่</span><input id="invN" placeholder="เช่น กุญแจห้องชมรม, แผนที่เขต"></label>
+      <label class="fld" style="flex:0 1 90px"><span>จำนวน</span><input id="invQ" type="number" min="1" value="1" inputmode="numeric"></label>
+      <button type="button" class="btn" data-act="invadd">ใส่กระเป๋า</button>
+    </div>
+  </div>
+  <div class="card"><div class="band">ร้านค้า</div>
+    <p class="note" style="margin:0 0 8px">ราคาตามบทที่ 7 เป็นแนวทาง Archiver ปรับตามเขตได้ ร้านใน Shanhaijing ต่อได้เสมอ กดซื้อแล้วหัก Credit และใส่กระเป๋าให้</p>
+    <div class="log shop">${UTILITIES.map(([n, e, pr], i) => `<div class="it"><span><b>${esc(n)}</b><br><span class="note">${esc(e)}</span></span><b>${fmt(pr)}</b><button type="button" class="btn sm" data-buy="${i}"${bal < pr ? ' disabled title="Credit ไม่พอ"' : ''}>ซื้อ</button></div>`).join('')}</div>
+    <div class="addrow" style="margin-top:10px">
+      <label class="fld"><span>ซื้อของอื่น</span><input id="buyN" placeholder="เช่น กระสุนไรเฟิลหนึ่งกล่อง"></label>
+      <label class="fld" style="flex:0 1 130px"><span>ราคา</span><input id="buyP" type="number" min="0" step="100" inputmode="numeric"></label>
+      <button type="button" class="btn" data-act="buyother">ซื้อ</button>
+    </div>
+  </div>`;
+}
+function addInv(n, q = 1) {
+  const x = S.inv.find(i => i.n === n);
+  if (x) x.q = (+x.q || 0) + q; else S.inv.push({ n, q, note: '' });
+}
+function money(amt, note) {
+  S.credit = (+S.credit || 0) + amt;
+  S.ledger.push({ id: uid(), amt, note, when: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) });
 }
 function commendLabel(x) {
   switch (x.k) {
@@ -789,6 +835,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f !== undefined && t.tagName !== 'SELECT') { setPath(t.dataset.f, t.value); changed(false); }
   else if (t.id === 'pCond') { S.play.cond = t.value; save(); }
+  else if (t.dataset.inv !== undefined) { S.inv[+t.dataset.inv][t.dataset.k] = t.value; save(); }
   else if (t.dataset.spspec !== undefined && t.tagName === 'INPUT') { S.spSpecs[+t.dataset.spspec][t.dataset.k] = t.value; save(); }
 });
 document.addEventListener('change', e => {
@@ -837,6 +884,14 @@ document.addEventListener('click', e => {
   if (d.mom) { const n = +d.mom; S.play.mom = S.play.mom === n ? n - 1 : n; changed(); return; }
   if (d.wound !== undefined) { S.play.wound = +d.wound; changed(); return; }
   if (d.hp) { const c = calc(S); const cur = S.play.halo == null ? c.haloMax : S.play.halo; S.play.halo = Math.max(0, Math.min(c.haloMax, cur + +d.hp)); if (S.play.halo === 0 && !S.play.wound) S.play.wound = 1; changed(); return; }
+  if (d.cr) {
+    const a = Math.abs(Math.round(+$('#crAmt').value || 0)); if (!a) { $('#crAmt').focus(); return; }
+    money(a * +d.cr, $('#crNote').value.trim()); changed(); return;
+  }
+  if (d.lundo) { const i = S.ledger.findIndex(x => x.id === d.lundo); if (i > -1) { S.credit -= S.ledger[i].amt; S.ledger.splice(i, 1); } changed(); return; }
+  if (d.buy !== undefined) { const [n, , pr] = UTILITIES[+d.buy]; if ((+S.credit || 0) < pr) return; money(-pr, 'ซื้อ ' + n); addInv(n); changed(); return; }
+  if (d.iq !== undefined) { const x = S.inv[+d.iq]; x.q = Math.max(0, (+x.q || 0) + +d.d); changed(); return; }
+  if (d.idel !== undefined) { S.inv.splice(+d.idel, 1); changed(); return; }
   if (d.ce) { S.commendEarned = Math.max(0, (+S.commendEarned || 0) + +d.ce); changed(); return; }
   if (d.exth) { S.exTh = Math.max(1, (+S.exTh || EX_THRESHOLD) + +d.exth); changed(); return; }
   if (d.cdel !== undefined) { S.commends.splice(+d.cdel, 1); changed(); $('#cextra').innerHTML = commendExtra($('#ckind').value); return; }
@@ -872,6 +927,8 @@ document.addEventListener('click', e => {
       if (k === 'other') { x.note = v1 || ''; x.cost = +v2 || 0; }
       S.commends.push(x); changed(); $('#ckind').value = k; $('#cextra').innerHTML = commendExtra(k); break;
     }
+    case 'invadd': { const n = $('#invN').value.trim(); if (!n) { $('#invN').focus(); return; } addInv(n, Math.max(1, +$('#invQ').value || 1)); changed(); break; }
+    case 'buyother': { const n = $('#buyN').value.trim(), pr = Math.max(0, Math.round(+$('#buyP').value || 0)); if (!n) { $('#buyN').focus(); return; } money(-pr, 'ซื้อ ' + n); addInv(n); changed(); break; }
     case 'clearmarks': S.marks = {}; changed(); break;
   }
 });
