@@ -1,0 +1,27 @@
+/* หน้า Campaign และแถบตอน Archiver แก้ตัวละครของผู้เล่น */
+.gbar{position:sticky;top:0;z-index:19;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px clamp(12px,3vw,28px);background:var(--yellow);color:#3a2b00;font:500 15px var(--head)}
+.gbar .btn{background:#fff;border-color:#c99d17;color:#3a2b00}
+.camp .chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}.camp .chead p{margin:2px 0 0;color:var(--mute)}.camp h2{margin:0}
+:root:not([data-theme=light]) .camp h2{color:light-dark(var(--navy),#dfeeff)}
+.cbtns,.cact{display:flex;flex-wrap:wrap;gap:8px}
+.cform{display:grid;gap:12px;align-content:start}
+.clist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.clist button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);text-align:left}.clist b{font:600 17px var(--head)}.clist span{color:var(--mute);font-size:14px}.clist button:hover{border-color:var(--cyan)}
+.demobar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 14px;border-radius:8px;background:light-dark(#fff3c9,#453a14);font-size:15px}
+.seg{display:flex;border:1px solid light-dark(#c99d17,#a98a2c);border-radius:8px;overflow:hidden}.seg button{min-height:44px;border:0;padding:0 16px;background:light-dark(#fffaf0,#2c260f);font:500 15px var(--head)}.seg [aria-pressed=true]{background:#6b5200;color:#fff}
+.cgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr))}
+.cchar{display:grid;grid-template-columns:118px minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
+.cpic{position:relative;background:light-dark(#cfe4f2,#243d5c);color:light-dark(#9dbfd6,#48698f);min-height:158px}.cpic>img:first-child{position:absolute;width:100%;height:100%;object-fit:cover}.cpic svg{position:absolute;inset:14px 0 0;width:100%;height:calc(100% - 14px)}
+.cpic .cem{position:absolute;left:6px;bottom:6px;width:38px;height:38px;object-fit:contain;background:#ffffffe0;border-radius:50%;padding:4px}
+.cinf{padding:11px 14px 13px;display:grid;gap:7px;align-content:start}.cinf h3{margin:0;font:600 20px/1.2 var(--head);overflow-wrap:anywhere}.cinf p{margin:0;font-size:14.5px;color:var(--mute);line-height:1.4}
+.con{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:7px}
+.chp{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;font:500 14px var(--head)}.chp b{font-size:20px;font-weight:600}.chp small{font-size:14px;color:var(--mute);font-weight:500}
+.hpr{grid-column:1/-1;display:flex;align-items:center;gap:9px}.hpr button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 20px/1 var(--head)}.hpr button:hover{border-color:var(--cyan)}
+.chp i{flex:1;height:10px;border-radius:3px;background:light-dark(#cddde9,#12243b);overflow:hidden}.chp i::before{content:'';display:block;height:100%;width:var(--p);background:var(--cyan)}.chp.low i::before{background:var(--red)}
+.cst{display:flex;flex-wrap:wrap;gap:2px 14px}.ccond{color:light-dark(#a8202b,#ff9aa2)}
+.cact .btn.sm{min-height:44px}
+.cadd{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border-top:1px solid var(--line);padding-top:16px}.cadd .fld{flex:0 1 380px}
+#ctoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;margin:0;width:max-content;max-width:calc(100vw - 32px);background:#15304f;color:#fff;border-radius:8px;padding:11px 20px;font-size:15.5px;box-shadow:0 6px 22px #0005}
+.mbox.wide{width:min(1100px,100%)}.mbox.wide .mbody{padding:0}.momoframe{display:block;width:100%;height:min(760px,78vh);border:0}
+.madd.live{background:#ff94ab;color:#3d0f1b;border-color:#ff94ab}
+@media(max-width:600px){.mode button{padding:10px 13px;font-size:15.5px}.gbar{position:relative}.cchar{grid-template-columns:96px minmax(0,1fr)}}

@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Halo Student Record</title>
-<meta name="claude:search" content="เว็บสร้างและเก็บ Character Sheet สำหรับเกม TTRPG PROJECT HALO: AFTERSCHOOL แบบเดียวกับ D&amp;D Beyond มีขั้นตอนสร้างตัวละคร 12 ขั้น คำนวณ Skill, Halo และค่าอาวุธให้อัตโนมัติ หน้าตาแผ่นตัวละครเหมือนหน้า Student ในเกมแนวนักเรียนถือปืน พร้อมอัปโหลดรูป ทอยลูกเต๋า และบันทึกหรือส่งออกไฟล์">
+<title>Project Halo Character Record</title>
+<meta name="claude:search" content="เว็บสร้างและเก็บ Character Sheet สำหรับเกม TTRPG PROJECT HALO: AFTERSCHOOL แบบเดียวกับ D&amp;D Beyond มีขั้นตอนสร้างตัวละคร 12 ขั้น คำนวณ Skill, Halo และค่าอาวุธให้อัตโนมัติ หน้าตาแผ่นตัวละครเหมือนหน้า Student ในเกมแนวนักเรียนถือปืน พร้อมอัปโหลดรูป ทอยลูกเต๋า บันทึกหรือส่งออกไฟล์ และนำตัวละครเข้า campaign ให้ Archiver ดูและแก้ได้">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700;1,800&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700;1,800&family=Sarabun:wght@400;500;700&family=Itim&family=Mali:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Noto+Sans:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="student.css">
+<link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="campaign.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="halo-ring" aria-hidden="true"></span><b>Student</b><small>PROJECT HALO: AFTERSCHOOL</small></div>
+  <div class="brand"><span class="halo-ring" aria-hidden="true"></span><b>Record</b><small>PROJECT HALO: AFTERSCHOOL</small></div>
   <div class="roster">
     <label for="pick" class="sr">เลือกตัวละคร</label>
     <select id="pick"></select>
@@ -23,6 +27,7 @@
       <button type="button" data-act="copy">คัดลอกข้อมูลตัวละคร</button>
       <button type="button" data-act="import">นำเข้าจากไฟล์</button>
       <button type="button" data-act="paste">วางข้อมูลที่คัดลอกไว้</button>
+      <button type="button" data-act="richter">เปิดตัวอย่าง Richter</button>
       <button type="button" data-act="dup">ทำสำเนาตัวละครนี้</button>
       <button type="button" data-act="del" class="danger">ลบตัวละครนี้</button>
     </div>
@@ -32,13 +37,17 @@
 </header>
 
 <nav class="mode" role="tablist">
-  <button id="tabSheet" role="tab" type="button" data-view="sheet">Student Record</button>
+  <button id="tabSheet" role="tab" type="button" data-view="sheet">Record</button>
   <button id="tabBuild" role="tab" type="button" data-view="build">สร้าง / แก้ไขตัวละคร</button>
+  <button id="tabCamp" role="tab" type="button" data-view="camp">Campaign</button>
 </nav>
+
+<div id="gbar" class="gbar" hidden></div>
 
 <main>
   <section id="sheet" class="view"></section>
   <section id="build" class="view" hidden></section>
+  <section id="camp" class="view" hidden></section>
 </main>
 
 <div id="modal" class="modal" hidden>
@@ -50,11 +59,15 @@
 <input id="filePortrait" type="file" accept="image/*" hidden>
 
 <footer class="foot">
-  เว็บแฟนเมดสำหรับเกม TTRPG ที่ไม่เป็นทางการ ข้อมูลกฎจาก PROJECT HALO: AFTERSCHOOL Core Rulebook ตัวละครถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้ ส่งออกเป็นไฟล์ไว้สำรองเสมอ
+  เว็บแฟนเมดสำหรับเกม TTRPG ที่ไม่เป็นทางการ ข้อมูลกฎจาก PROJECT HALO: AFTERSCHOOL Core Rulebook ตัวละครถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้ ตัวที่นำเข้า campaign จะถูกส่งให้ Archiver ด้วย ส่งออกเป็นไฟล์ไว้สำรองเสมอ
   <button type="button" id="btnProposals" class="linkbtn">ตัวเลขที่ยังเป็นข้อเสนอ</button>
 </footer>
 
 <script src="data.js"></script>
+<script src="adults.js"></script>
+<script src="momotalk/config.js"></script>
+<script src="momotalk/backend.js"></script>
+<script src="campaign.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
